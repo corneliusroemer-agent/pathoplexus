@@ -10,6 +10,7 @@ import RawReadsMetadataTable from "../../../components/RawReadsMetadataTable.ast
 
 - [Raw reads specific metadata](#raw-reads-specific-metadata)
 - [Compressing your files](#compressing-your-files)
+- [Checking compression](#checking-compression)
 - [Dehosting (host read removal)](#dehosting-host-read-removal)
 - [Preparing your metadata: examples](#preparing-your-metadata-examples)
 
@@ -60,6 +61,20 @@ This creates a `.gz` file next to your original file. When you select several fi
 
 Alternatively, if you use the Windows Subsystem for Linux (WSL), you can follow the macOS and Linux instructions above.
 
+### Checking compression
+
+Each file must be compressed with `gzip` exactly once, and its name must end in `.fastq.gz` or `.fq.gz`. The submission page warns you when it sees one of the problems below as soon as you select the files; otherwise the file is rejected after you submit.
+
+| Problem | How to fix it (macOS and Linux) |
+| --- | --- |
+| The file is not compressed (`reads.fastq`) | `gzip reads.fastq`, then upload `reads.fastq.gz` |
+| The file is compressed but its name lacks `.gz` (`reads.fastq`) | Rename it: `mv reads.fastq reads.fastq.gz` |
+| The file is named `.gz` but is not compressed | Remove `.gz` from its name, then run `gzip` on it |
+| The file is compressed twice (decompressing it gives another `.gz` file) | `mv reads.fastq.gz reads.fastq.gz.gz && gunzip reads.fastq.gz.gz` leaves `reads.fastq.gz` compressed once |
+| The file is compressed with another tool (`.zst`, `.bz2`, `.zip`, `.xz`) | Decompress it with that tool, then compress it with `gzip` |
+
+To check a file yourself, run `file reads.fastq.gz`: it should say `gzip compressed data`. Then run `gunzip -c reads.fastq.gz | head -n 4`: it should print a FASTQ record, starting with a line that begins with `@`. If it prints unreadable characters instead, the file is compressed twice.
+
 
 ## Dehosting (host read removal)
 
@@ -90,6 +105,17 @@ Regardless of the tool used, users should validate that:
 - Non-host reads are retained at an acceptable rate.
 - The filtering strategy is appropriate for the host species and sequencing protocol used.
 - The resulting dataset complies with applicable privacy, ethical, and institutional requirements before submission.
+
+### How Pathoplexus screens for human reads
+
+After submission, Pathoplexus classifies reads as human with [Deacon](https://github.com/bede/deacon) against a human pangenome index. A sample's raw reads are rejected if either:
+
+- more than 10% of its reads are classified as human, or
+- more than 300,000 base pairs (300 kb) in total are classified as human, about 0.01% of the human genome.
+
+The 300 kb limit applies however large the run is, so that a small share of a large run cannot add up to a large amount of human sequence. A run with 100 million bases and 0.5% human reads can therefore be rejected although it is far below the 10% limit.
+
+The rejection message states how many reads and base pairs were classified as human. Dehost the reads again (see the tools above) and submit the new files. If you believe the reads were rejected wrongly, for example because your host is not human or the flagged reads are low-complexity sequence, please contact us.
 
 ## Preparing your metadata: examples
 
