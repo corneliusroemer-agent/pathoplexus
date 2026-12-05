@@ -10,6 +10,7 @@ import RawReadsMetadataTable from "../../../components/RawReadsMetadataTable.ast
 
 - [Raw reads specific metadata](#raw-reads-specific-metadata)
 - [Compressing your files](#compressing-your-files)
+- [Checking compression](#checking-compression)
 - [Dehosting (host read removal)](#dehosting-host-read-removal)
 - [Preparing your metadata: examples](#preparing-your-metadata-examples)
 
@@ -59,6 +60,20 @@ Windows does not include `gzip` by default, but you can use [7-Zip](https://www.
 This creates a `.gz` file next to your original file. When you select several files, 7-Zip creates one `.gz` file per input file, which is what we need. Please do not put multiple raw reads files into a single archive.
 
 Alternatively, if you use the Windows Subsystem for Linux (WSL), you can follow the macOS and Linux instructions above.
+
+### Checking compression
+
+Each file must be compressed with `gzip` exactly once, and its name must end in `.fastq.gz` or `.fq.gz`. The submission page warns you when it sees one of the problems below as soon as you select the files; otherwise the file is rejected after you submit.
+
+| Problem | How to fix it (macOS and Linux) |
+| --- | --- |
+| The file is not compressed (`reads.fastq`) | `gzip reads.fastq`, then upload `reads.fastq.gz` |
+| The file is compressed but its name lacks `.gz` (`reads.fastq`) | Rename it: `mv reads.fastq reads.fastq.gz` |
+| The file is named `.gz` but is not compressed | Remove `.gz` from its name, then run `gzip` on it |
+| The file is compressed twice (decompressing it gives another `.gz` file) | `mv reads.fastq.gz reads.fastq.gz.gz && gunzip reads.fastq.gz.gz` leaves `reads.fastq.gz` compressed once |
+| The file is compressed with another tool (`.zst`, `.bz2`, `.zip`, `.xz`) | Decompress it with that tool, then compress it with `gzip` |
+
+To check a file yourself, run `file reads.fastq.gz`: it should say `gzip compressed data`. Then run `gunzip -c reads.fastq.gz | head -n 4`: it should print a FASTQ record, starting with a line that begins with `@`. If it prints unreadable characters instead, the file is compressed twice.
 
 
 ## Dehosting (host read removal)
