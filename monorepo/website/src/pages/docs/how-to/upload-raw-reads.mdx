@@ -106,6 +106,17 @@ Regardless of the tool used, users should validate that:
 - The filtering strategy is appropriate for the host species and sequencing protocol used.
 - The resulting dataset complies with applicable privacy, ethical, and institutional requirements before submission.
 
+### How Pathoplexus screens for human reads
+
+After submission, Pathoplexus classifies reads as human with [Deacon](https://github.com/bede/deacon) against a human pangenome index. A sample's raw reads are rejected if either:
+
+- more than 10% of its reads are classified as human, or
+- more than 300,000 base pairs (300 kb) in total are classified as human, about 0.01% of the human genome.
+
+The 300 kb limit applies however large the run is, so that a small share of a large run cannot add up to a large amount of human sequence. A run with 100 million bases and 0.5% human reads can therefore be rejected although it is far below the 10% limit.
+
+The rejection message states how many reads and base pairs were classified as human. Dehost the reads again (see the tools above) and submit the new files. If you believe the reads were rejected wrongly, for example because your host is not human or the flagged reads are low-complexity sequence, please contact us.
+
 ## Preparing your metadata: examples
 
 This section shows some examples of how to include raw reads in your submission to Pathoplexus. Each example shows the submission of three sequences — `seq1`, `seq2`, and `seq3` — with associated raw reads. The raw reads for `seq1` were generated using paired-end sequencing and are uploaded as a forward and reverse fastq file. Raw reads for `seq2` and `seq3` are single-ended.
