@@ -1,0 +1,20 @@
+name: check-organisms
+on:
+  pull_request:
+    paths:
+      - "loculus_values/**"
+      - "data-integrity-tests/regression-testing/Snakefile"
+      - "monorepo/website/public/images/organisms/**"
+      - "monorepo/website/src/pages/news/**"
+      - "monorepo/website/src/data/newsItems.ts"
+      - "scripts/check-organisms/**"
+      - ".github/workflows/check-organisms.yml"
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run --with pyyaml --with pytest pytest -q scripts/check-organisms
+      - run: uv run scripts/check-organisms/check_organisms.py --online
